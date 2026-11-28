@@ -55,11 +55,18 @@ export default function SurveyPage() {
       <PageMeta title={`${t('surveyTitle')} | KMI - LUPIC`} description={t('surveyIntro')} />
       <SiteHeader />
 
-      <section className="border-b border-lum-panel-border bg-[linear-gradient(120deg,#FDEFEC_0%,#F7F9FC_60%,#E8F0FB_100%)]">
-        <div className="w-full px-4 py-12 md:px-8 md:py-14">
-          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-lum-accent">LUPIC · KMI</p>
-          <h1 className="mt-3 text-[clamp(1.7rem,3.2vw,2.5rem)] font-bold leading-tight text-lum-navy">{t('surveyTitle')}</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-lum-slate-warm">{t('surveyIntro')}</p>
+      <section className="relative overflow-hidden border-b border-lum-panel-border">
+        <img
+          src="/videos/lab-hero-poster.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,43,87,0.94)_0%,rgba(11,43,87,0.82)_45%,rgba(11,43,87,0.45)_100%)]" />
+        <div className="relative w-full px-4 py-14 md:px-8 md:py-16">
+          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#F9B9AF]">LUPIC · KMI</p>
+          <h1 className="mt-3 text-[clamp(1.7rem,3.2vw,2.5rem)] font-bold leading-tight text-white">{t('surveyTitle')}</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#DDE4EE]">{t('surveyIntro')}</p>
         </div>
       </section>
 
