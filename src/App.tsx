@@ -11,6 +11,8 @@ import CatalogPage from './pages/CatalogPage'
 import CatalogItemPage from './pages/CatalogItemPage'
 import InfoPage from './pages/InfoPage'
 import DownloadPage from './pages/DownloadPage'
+import SurveyPage from './pages/SurveyPage'
+import SymposiumPage from './pages/SymposiumPage'
 import PrivacyPage from './pages/PrivacyPage'
 import TermsPage from './pages/TermsPage'
 
@@ -91,6 +93,8 @@ function AnimatedRoutes() {
             <Route path="/training" element={<InfoPage />} />
             <Route path="/sop" element={<InfoPage />} />
             <Route path="/download" element={<DownloadPage />} />
+            <Route path="/survey" element={<SurveyPage />} />
+            <Route path="/symposium" element={<SymposiumPage />} />
             <Route path="/certificate" element={<InfoPage />} />
             <Route path="/faq" element={<InfoPage />} />
             <Route path="/announcements" element={<InfoPage />} />

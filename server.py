@@ -1,5 +1,8 @@
 import os
+import io
+import csv
 import json
+import re
 import mimetypes
 import hmac
 import secrets
@@ -34,7 +37,7 @@ ADMIN_IDLE_SECONDS = int(os.environ.get('ADMIN_IDLE_SECONDS', '3600'))
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
 MAX_PDF_BYTES = 8 * 1024 * 1024
 CSRF_HEADER = 'X-CSRF-Token'
-CSRF_EXEMPT_PATHS = {'/api/auth/login', '/api/auth/logout'}
+CSRF_EXEMPT_PATHS = {'/api/auth/login', '/api/auth/logout', '/api/survey'}
 VALID_STATUSES = {'AVAILABLE', 'IN_USE', 'MAINTENANCE', 'OUT_OF_SERVICE', 'UNKNOWN', 'UNAVAILABLE'}
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
@@ -267,6 +270,23 @@ def init_db():
         )
     ''')
     cur.execute('CREATE INDEX IF NOT EXISTS idx_audit_log_created ON audit_log (created_at DESC)')
+    cur.execute('''
+        CREATE TABLE IF NOT EXISTS survey_responses (
+            id SERIAL PRIMARY KEY,
+            full_name TEXT NOT NULL,
+            organization TEXT DEFAULT '',
+            position TEXT DEFAULT '',
+            email TEXT DEFAULT '',
+            country TEXT DEFAULT '',
+            category TEXT NOT NULL,
+            category_other TEXT DEFAULT '',
+            language TEXT DEFAULT 'en',
+            ip TEXT DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    ''')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_survey_created ON survey_responses (created_at DESC)')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_survey_ip ON survey_responses (ip)')
     conn.commit()
     cur.close()
     conn.close()
@@ -787,6 +807,105 @@ def purge_news(news_id):
     conn.close()
     log_audit('news.purge', 'news', news_id)
     return jsonify({'ok': True})
+
+# ─── Survey ───
+SURVEY_CATEGORIES = {'guest', 'professor', 'student', 'government', 'other'}
+SURVEY_RATE_LIMIT = 5
+
+
+@app.route('/api/survey', methods=['POST'])
+def submit_survey():
+    body = request.get_json(silent=True) or {}
+    if str(body.get('website') or '').strip():
+        return jsonify({'ok': True})
+
+    def clean(key, limit):
+        return str(body.get(key) or '').strip()[:limit]
+
+    full_name = clean('full_name', 200)
+    organization = clean('organization', 200)
+    position = clean('position', 200)
+    email = clean('email', 200)
+    country = clean('country', 120)
+    category = clean('category', 40).lower()
+    category_other = clean('category_other', 200)
+    language = clean('language', 10) or 'en'
+
+    if not full_name:
+        return jsonify({'error': 'Full name is required'}), 400
+    if category not in SURVEY_CATEGORIES:
+        return jsonify({'error': 'Invalid participant category'}), 400
+    if category == 'other' and not category_other:
+        return jsonify({'error': 'Please specify your participant category'}), 400
+    if email and not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
+        return jsonify({'error': 'Invalid email address'}), 400
+
+    ip = client_ip()
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT COUNT(*) FROM survey_responses WHERE ip = %s AND created_at > NOW() - INTERVAL '1 minute'",
+        (ip,),
+    )
+    if cur.fetchone()[0] >= SURVEY_RATE_LIMIT:
+        cur.close()
+        conn.close()
+        return jsonify({'error': 'Too many submissions. Please try again later.'}), 429
+    cur.execute(
+        '''
+        INSERT INTO survey_responses
+            (full_name, organization, position, email, country, category, category_other, language, ip)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+        ''',
+        (full_name, organization, position, email, country, category, category_other, language, ip),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+    return jsonify({'ok': True})
+
+
+@app.route('/api/survey/responses', methods=['GET'])
+@admin_required
+def survey_responses():
+    conn = get_db()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute('SELECT * FROM survey_responses ORDER BY created_at DESC LIMIT 1000')
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    result = []
+    for row in rows:
+        item = dict(row)
+        if item.get('created_at'):
+            item['created_at'] = item['created_at'].isoformat()
+        result.append(item)
+    return jsonify(result)
+
+
+@app.route('/api/survey/export', methods=['GET'])
+@admin_required
+def survey_export():
+    conn = get_db()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute('SELECT * FROM survey_responses ORDER BY created_at ASC')
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    buffer = io.StringIO()
+    buffer.write('\ufeff')
+    writer = csv.writer(buffer)
+    writer.writerow(['ID', 'Full name', 'Organization', 'Position', 'Email', 'Country', 'Category', 'Category (other)', 'Language', 'Submitted at'])
+    for row in rows:
+        writer.writerow([
+            row['id'], row['full_name'], row['organization'], row['position'], row['email'],
+            row['country'], row['category'], row['category_other'], row['language'],
+            row['created_at'].isoformat() if row.get('created_at') else '',
+        ])
+    response = Flask.response_class(buffer.getvalue(), mimetype='text/csv')
+    response.headers['Content-Disposition'] = 'attachment; filename="survey-responses.csv"'
+    return response
+
 
 # ─── Audit ───
 @app.route('/api/audit', methods=['GET'])

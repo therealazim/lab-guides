@@ -51,6 +51,8 @@ export default function SiteFooter() {
         <div className="mx-auto flex w-full flex-col items-center justify-between gap-3 px-4 py-5 text-[11px] text-white/60 md:flex-row md:px-8">
           <p>&copy; {new Date().getFullYear()} Korea University. {t('rightsReserved')}</p>
           <div className="flex items-center gap-4">
+            <Link to="/symposium" className="hover:text-white">{t('surveyLink')}</Link>
+            <span className="h-3 w-px bg-white/20" />
             <Link to="/admin" className="hover:text-white">{t('adminLink')}</Link>
             <span className="h-3 w-px bg-white/20" />
             <Link to="/privacy" className="hover:text-white">{t('privacyPolicy')}</Link>

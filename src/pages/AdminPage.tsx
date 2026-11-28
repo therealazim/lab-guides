@@ -10,7 +10,7 @@ import LanguageSwitcher from '../components/LanguageSwitcher'
 import PageMeta from '../components/PageMeta'
 import ConfirmModal from '../components/ConfirmModal'
 import Toast from '../components/Toast'
-import { fetchEquipment as apiFetchEquipment, fetchHiddenEquipment, fetchHiddenEquipmentDetails, restoreEquipmentApi, deleteHiddenEquipmentApi, deleteEquipmentApi, saveEquipment as apiSaveEquipment, saveNews as apiSaveNews, deleteNewsApi, fetchHiddenNews, restoreNewsApi, purgeNewsApi, fetchHiddenPartners, restorePartnerApi, purgePartnerApi, saveTranslation as apiSaveTranslation, savePartner as apiSavePartner, updatePartner as apiUpdatePartner, deletePartnerApi, getAdminSession, loginAdmin, logoutAdmin } from '../api'
+import { fetchEquipment as apiFetchEquipment, fetchHiddenEquipment, fetchHiddenEquipmentDetails, restoreEquipmentApi, deleteHiddenEquipmentApi, deleteEquipmentApi, saveEquipment as apiSaveEquipment, saveNews as apiSaveNews, deleteNewsApi, fetchHiddenNews, restoreNewsApi, purgeNewsApi, fetchHiddenPartners, fetchSurveyResponses, restorePartnerApi, purgePartnerApi, saveTranslation as apiSaveTranslation, savePartner as apiSavePartner, updatePartner as apiUpdatePartner, deletePartnerApi, getAdminSession, loginAdmin, logoutAdmin } from '../api'
 
 interface EquipmentForm {
   name: string
@@ -67,6 +67,8 @@ export default function AdminPage() {
   const [showPartners, setShowPartners] = useState(false)
   const [showTranslations, setShowTranslations] = useState(false)
   const [showNews, setShowNews] = useState(false)
+  const [showSurvey, setShowSurvey] = useState(false)
+  const [surveyRows, setSurveyRows] = useState<any[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
   const [partners, setPartners] = useState<{name: string; src: string; url: string; _default?: boolean; _id?: number}[]>(DEFAULT_PARTNERS)
   const [partnerName, setPartnerName] = useState('')
@@ -205,11 +207,11 @@ export default function AdminPage() {
     loadHiddenPartners()
   }, [authed])
 
-  type AdminSection = 'home' | 'equipment' | 'partners' | 'translations' | 'news'
+  type AdminSection = 'home' | 'equipment' | 'partners' | 'translations' | 'news' | 'survey'
   const visibleEquipmentCount =
     staticEquipments.filter((eq: any) => !hiddenSlugs.includes(eq.slug)).length +
     savedItems.filter((eq: any) => !hiddenSlugs.includes(eq.slug)).length
-  const activeSection: AdminSection = editIdx !== null || showEquipList ? 'equipment' : showPartners ? 'partners' : showTranslations ? 'translations' : showNews ? 'news' : 'home'
+  const activeSection: AdminSection = editIdx !== null || showEquipList ? 'equipment' : showPartners ? 'partners' : showTranslations ? 'translations' : showNews ? 'news' : showSurvey ? 'survey' : 'home'
 
   const openSection = (section: AdminSection) => {
     if (section !== 'home' && !sectionOpenRef.current) {
@@ -220,6 +222,7 @@ export default function AdminPage() {
     setShowPartners(section === 'partners')
     setShowTranslations(section === 'translations')
     setShowNews(section === 'news')
+    setShowSurvey(section === 'survey')
     setEditIdx(null)
     setEditIsStatic(false)
     resetForm()
@@ -227,6 +230,7 @@ export default function AdminPage() {
     if (section === 'news') { loadNews(); loadHiddenNews() }
     if (section === 'partners') loadHiddenPartners()
     if (section === 'equipment') loadHiddenEquipment()
+    if (section === 'survey') loadSurveyResponses()
     setMenuOpen(false)
   }
 
@@ -242,6 +246,7 @@ export default function AdminPage() {
         setShowPartners(false)
         setShowTranslations(false)
         setShowNews(false)
+        setShowSurvey(false)
         setEditIdx(null)
         setEditIsStatic(false)
         resetForm()
@@ -519,6 +524,13 @@ export default function AdminPage() {
     } catch {}
   }
 
+  const loadSurveyResponses = async () => {
+    try {
+      const data = await fetchSurveyResponses()
+      if (Array.isArray(data)) setSurveyRows(data)
+    } catch {}
+  }
+
   const restorePartnerItem = async (id: number) => {
     try {
       await restorePartnerApi(id)
@@ -572,6 +584,7 @@ export default function AdminPage() {
     { id: 'partners' as AdminSection, label: t('partners'), description: t('adminPartnersDesc'), icon: Link2 },
     { id: 'translations' as AdminSection, label: t('adminTranslations'), description: t('adminTranslationsDesc'), icon: Languages },
     { id: 'news' as AdminSection, label: t('news'), description: t('adminNewsDesc'), icon: Newspaper },
+    { id: 'survey' as AdminSection, label: t('surveyLink'), description: '', icon: List },
   ]
   const activeSectionMeta = sectionItems.find(item => item.id === activeSection) || sectionItems[0]
 
@@ -612,6 +625,7 @@ export default function AdminPage() {
                 setShowPartners(false)
                 setShowTranslations(false)
                 setShowNews(false)
+                setShowSurvey(false)
                 setEditIdx(null)
                 setEditIsStatic(false)
                 resetForm()
@@ -1195,6 +1209,55 @@ export default function AdminPage() {
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Survey responses */}
+        {showSurvey && (
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <p className="text-sm font-medium text-lum-ivory">{t('surveyTitle')}</p>
+                <p className="text-[10px] text-lum-slate-warm/60 mt-1">{surveyRows.length} {t('surveyLink')}</p>
+              </div>
+              <a href="/api/survey/export" className="btn-lum-secondary text-[10px] px-4 py-2">Export CSV</a>
+            </div>
+            {surveyRows.length === 0 ? (
+              <div className="lum-card p-10 text-center">
+                <p className="text-sm text-lum-slate-warm/70">No survey responses yet.</p>
+              </div>
+            ) : (
+              <div className="lum-card overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-lum-soft text-[9px] uppercase tracking-[0.12em] text-lum-slate-warm">
+                    <tr>
+                      <th className="px-3 py-2.5 font-semibold">Date</th>
+                      <th className="px-3 py-2.5 font-semibold">{t('surveyName')}</th>
+                      <th className="px-3 py-2.5 font-semibold">{t('surveyOrg')}</th>
+                      <th className="px-3 py-2.5 font-semibold">{t('surveyPosition')}</th>
+                      <th className="px-3 py-2.5 font-semibold">{t('surveyEmail')}</th>
+                      <th className="px-3 py-2.5 font-semibold">{t('surveyCountry')}</th>
+                      <th className="px-3 py-2.5 font-semibold">{t('surveyCategory')}</th>
+                      <th className="px-3 py-2.5 font-semibold">Lang</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-lum-panel-border">
+                    {surveyRows.map((row: any) => (
+                      <tr key={row.id} className="text-lum-slate-light">
+                        <td className="px-3 py-2.5 whitespace-nowrap text-lum-slate-warm">{row.created_at ? new Date(row.created_at).toLocaleDateString() : ''}</td>
+                        <td className="px-3 py-2.5 font-medium text-lum-navy">{row.full_name}</td>
+                        <td className="px-3 py-2.5">{row.organization}</td>
+                        <td className="px-3 py-2.5">{row.position}</td>
+                        <td className="px-3 py-2.5">{row.email}</td>
+                        <td className="px-3 py-2.5">{row.country}</td>
+                        <td className="px-3 py-2.5">{row.category}{row.category === 'other' && row.category_other ? ` — ${row.category_other}` : ''}</td>
+                        <td className="px-3 py-2.5 uppercase text-lum-slate-warm">{row.language}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 

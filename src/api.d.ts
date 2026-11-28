@@ -12,6 +12,7 @@ export function fetchHiddenNews(): Promise<any[]>
 export function restoreNewsApi(id: number): Promise<any>
 export function purgeNewsApi(id: number): Promise<any>
 export function fetchHiddenPartners(): Promise<any[]>
+export function fetchSurveyResponses(): Promise<any[]>
 export function restorePartnerApi(id: number): Promise<any>
 export function purgePartnerApi(id: number): Promise<any>
 export function saveTranslation(entry: { key: string; lang: string; value: string }): Promise<any>
