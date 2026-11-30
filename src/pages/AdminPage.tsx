@@ -1234,11 +1234,11 @@ export default function AdminPage() {
                       <th className="px-3 py-2.5 font-semibold">Date</th>
                       <th className="px-3 py-2.5 font-semibold">{t('surveyName')}</th>
                       <th className="px-3 py-2.5 font-semibold">{t('surveyOrg')}</th>
+                      <th className="px-3 py-2.5 font-semibold">Department</th>
                       <th className="px-3 py-2.5 font-semibold">{t('surveyPosition')}</th>
                       <th className="px-3 py-2.5 font-semibold">{t('surveyEmail')}</th>
                       <th className="px-3 py-2.5 font-semibold">{t('surveyCountry')}</th>
-                      <th className="px-3 py-2.5 font-semibold">{t('surveyCategory')}</th>
-                      <th className="px-3 py-2.5 font-semibold">Lang</th>
+                      <th className="px-3 py-2.5 font-semibold">Consent</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-lum-panel-border">
@@ -1247,11 +1247,11 @@ export default function AdminPage() {
                         <td className="px-3 py-2.5 whitespace-nowrap text-lum-slate-warm">{row.created_at ? new Date(row.created_at).toLocaleDateString() : ''}</td>
                         <td className="px-3 py-2.5 font-medium text-lum-navy">{row.full_name}</td>
                         <td className="px-3 py-2.5">{row.organization}</td>
-                        <td className="px-3 py-2.5">{row.position}</td>
+                        <td className="px-3 py-2.5">{row.department}</td>
+                        <td className="px-3 py-2.5">{row.category}{row.category === 'other' && row.category_other ? ` — ${row.category_other}` : ''}</td>
                         <td className="px-3 py-2.5">{row.email}</td>
                         <td className="px-3 py-2.5">{row.country}</td>
-                        <td className="px-3 py-2.5">{row.category}{row.category === 'other' && row.category_other ? ` — ${row.category_other}` : ''}</td>
-                        <td className="px-3 py-2.5 uppercase text-lum-slate-warm">{row.language}</td>
+                        <td className="px-3 py-2.5">{row.consent ? '✓' : '—'}</td>
                       </tr>
                     ))}
                   </tbody>

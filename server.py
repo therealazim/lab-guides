@@ -276,6 +276,8 @@ def init_db():
             full_name TEXT NOT NULL,
             organization TEXT DEFAULT '',
             position TEXT DEFAULT '',
+            department TEXT DEFAULT '',
+            consent BOOLEAN DEFAULT false,
             email TEXT DEFAULT '',
             country TEXT DEFAULT '',
             category TEXT NOT NULL,
@@ -285,6 +287,8 @@ def init_db():
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
     ''')
+    cur.execute('ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS department TEXT DEFAULT \'\'')
+    cur.execute('ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS consent BOOLEAN DEFAULT false')
     cur.execute('CREATE INDEX IF NOT EXISTS idx_survey_created ON survey_responses (created_at DESC)')
     cur.execute('CREATE INDEX IF NOT EXISTS idx_survey_ip ON survey_responses (ip)')
     conn.commit()
@@ -809,7 +813,7 @@ def purge_news(news_id):
     return jsonify({'ok': True})
 
 # ─── Survey ───
-SURVEY_CATEGORIES = {'guest', 'professor', 'student', 'government', 'other'}
+SURVEY_CATEGORIES = {'professor', 'researcher', 'medical', 'student', 'government', 'other'}
 SURVEY_RATE_LIMIT = 5
 
 
@@ -823,20 +827,23 @@ def submit_survey():
         return str(body.get(key) or '').strip()[:limit]
 
     full_name = clean('full_name', 200)
-    organization = clean('organization', 200)
-    position = clean('position', 200)
+    institution = clean('institution', 200) or clean('organization', 200)
+    department = clean('department', 200)
+    position = clean('position', 40).lower() or clean('category', 40).lower()
+    position_other = clean('position_other', 200) or clean('category_other', 200)
     email = clean('email', 200)
     country = clean('country', 120)
-    category = clean('category', 40).lower()
-    category_other = clean('category_other', 200)
     language = clean('language', 10) or 'en'
+    consent = body.get('consent') is True or str(body.get('consent')).lower() == 'true'
 
     if not full_name:
         return jsonify({'error': 'Full name is required'}), 400
-    if category not in SURVEY_CATEGORIES:
-        return jsonify({'error': 'Invalid participant category'}), 400
-    if category == 'other' and not category_other:
-        return jsonify({'error': 'Please specify your participant category'}), 400
+    if position not in SURVEY_CATEGORIES:
+        return jsonify({'error': 'Invalid position'}), 400
+    if position == 'other' and not position_other:
+        return jsonify({'error': 'Please specify your position'}), 400
+    if not consent:
+        return jsonify({'error': 'Consent is required'}), 400
     if email and not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
         return jsonify({'error': 'Invalid email address'}), 400
 
@@ -854,10 +861,10 @@ def submit_survey():
     cur.execute(
         '''
         INSERT INTO survey_responses
-            (full_name, organization, position, email, country, category, category_other, language, ip)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            (full_name, organization, department, email, country, category, category_other, language, consent, ip)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         ''',
-        (full_name, organization, position, email, country, category, category_other, language, ip),
+        (full_name, institution, department, email, country, position, position_other, language, consent, ip),
     )
     conn.commit()
     cur.close()
@@ -895,12 +902,12 @@ def survey_export():
     buffer = io.StringIO()
     buffer.write('\ufeff')
     writer = csv.writer(buffer)
-    writer.writerow(['ID', 'Full name', 'Organization', 'Position', 'Email', 'Country', 'Category', 'Category (other)', 'Language', 'Submitted at'])
+    writer.writerow(['ID', 'Full name', 'Institution', 'Department', 'Position', 'Position (other)', 'Email', 'Country', 'Consent', 'Language', 'Submitted at'])
     for row in rows:
         writer.writerow([
-            row['id'], row['full_name'], row['organization'], row['position'], row['email'],
-            row['country'], row['category'], row['category_other'], row['language'],
-            row['created_at'].isoformat() if row.get('created_at') else '',
+            row['id'], row['full_name'], row['organization'], row.get('department') or '', row['category'],
+            row['category_other'], row['email'], row['country'], 'Yes' if row.get('consent') else 'No',
+            row['language'], row['created_at'].isoformat() if row.get('created_at') else '',
         ])
     response = Flask.response_class(buffer.getvalue(), mimetype='text/csv')
     response.headers['Content-Disposition'] = 'attachment; filename="survey-responses.csv"'
