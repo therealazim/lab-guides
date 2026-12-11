@@ -13,6 +13,7 @@ import InfoPage from './pages/InfoPage'
 import DownloadPage from './pages/DownloadPage'
 import SurveyPage from './pages/SurveyPage'
 import SymposiumPage from './pages/SymposiumPage'
+import NewsPage from './pages/NewsPage'
 import PrivacyPage from './pages/PrivacyPage'
 import TermsPage from './pages/TermsPage'
 
@@ -97,7 +98,8 @@ function AnimatedRoutes() {
             <Route path="/symposium" element={<SymposiumPage />} />
             <Route path="/certificate" element={<InfoPage />} />
             <Route path="/faq" element={<InfoPage />} />
-            <Route path="/announcements" element={<InfoPage />} />
+            <Route path="/announcements" element={<NewsPage />} />
+            <Route path="/news" element={<NewsPage />} />
             <Route path="/about" element={<InfoPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
