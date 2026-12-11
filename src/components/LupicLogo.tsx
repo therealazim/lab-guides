@@ -5,7 +5,7 @@ export default function LupicLogo({ light = false }: { light?: boolean }) {
         <img
           src="/images/lupic-logo.png"
           alt="LUPIC — Leading University Project for International Cooperation"
-          className="h-24 w-auto"
+          className="h-20 w-auto"
         />
       </span>
     )
@@ -14,7 +14,7 @@ export default function LupicLogo({ light = false }: { light?: boolean }) {
     <img
       src="/images/lupic-logo.png"
       alt="LUPIC — Leading University Project for International Cooperation"
-      className="h-[88px] w-auto md:h-[96px]"
+      className="h-16 w-auto md:h-[72px]"
     />
   )
 }
