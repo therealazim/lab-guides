@@ -70,7 +70,7 @@ export default function CatalogPage() {
     return [...allEquipments]
       .filter((eq: any) => {
         const d = eq[lang as Lang] || eq.en || eq
-        const searchable = [d.name, d.description, eq.brand, eq.model, eq.location, eq.slug].filter(Boolean).join(' ').toLowerCase()
+        const searchable = [d.name, eq.brand, eq.model, eq.location, eq.slug].filter(Boolean).join(' ').toLowerCase()
         return (!q || searchable.includes(q)) && (statusFilter === 'ALL' || (eq.status || '').toUpperCase() === statusFilter)
       })
       .sort((a: any, b: any) => {

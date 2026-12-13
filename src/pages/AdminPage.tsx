@@ -14,12 +14,6 @@ import { fetchEquipment as apiFetchEquipment, fetchHiddenEquipment, fetchHiddenE
 
 interface EquipmentForm {
   name: string
-  description: string
-  purpose: string
-  specifications: string
-  safety: string
-  procedure: string
-  maintenance: string
   brand: string
   model: string
   location: string
@@ -30,7 +24,7 @@ interface EquipmentForm {
 }
 
 const emptyForm: EquipmentForm = {
-  name: '', description: '', purpose: '', specifications: '', safety: '', procedure: '', maintenance: '',
+  name: '',
   brand: '', model: '', location: '', quantity: '',
   purchase_date: '', installation_date: '', status: 'AVAILABLE',
 }
@@ -340,12 +334,6 @@ export default function AdminPage() {
     const localized = item.en || {}
     setForm({
       name: localized.name || '',
-      description: localized.description || '',
-      purpose: localized.purpose || '',
-      specifications: localized.specifications || '',
-      safety: localized.safety || '',
-      procedure: localized.procedure || '',
-      maintenance: localized.maintenance || '',
       brand: item.brand || '',
       model: item.model || '',
       location: item.location || '',
@@ -376,12 +364,6 @@ export default function AdminPage() {
       slug,
       en: {
         name: form.name || form.brand + ' ' + form.model,
-        description: form.description,
-        purpose: form.purpose,
-        specifications: form.specifications,
-        safety: form.safety,
-        procedure: form.procedure,
-        maintenance: form.maintenance,
       },
       brand: form.brand || '—',
       model: form.model || '—',
@@ -1268,23 +1250,6 @@ export default function AdminPage() {
           <div className="mb-4">
             <label className="text-[9px] tracking-[0.15em] uppercase text-lum-ivory/80 mb-1 block">{t('adminName')}</label>
             <input value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-lum-panel-bg border border-lum-panel-border text-lum-ivory text-sm outline-none focus:border-lum-slate-light/20" />
-          </div>
-
-          <div className="mb-5">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-lum-slate-light mb-1">{t('adminGuideContent')}</p>
-            <p className="text-xs text-lum-slate-warm/60 mb-3">{t('adminGuideContentHelp')}</p>
-            <label className="block mb-3">
-              <span className="text-[9px] tracking-[0.15em] uppercase text-lum-ivory/80 mb-1 block">{t('adminDesc')} *</span>
-              <textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})} rows={3} className="w-full px-3 py-2 rounded-xl bg-lum-panel-bg border border-lum-panel-border text-lum-ivory text-sm outline-none focus:border-lum-slate-light/20 resize-y" />
-            </label>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {(['purpose', 'specifications', 'safety', 'procedure', 'maintenance'] as const).map(field => (
-                <label key={field} className="block">
-                  <span className="text-[9px] tracking-[0.15em] uppercase text-lum-ivory/80 mb-1 block">{t(field)}</span>
-                  <textarea value={form[field]} onChange={e => setForm({...form, [field]: e.target.value})} rows={4} placeholder={field === 'safety' || field === 'procedure' ? t('adminOfficialGuidancePlaceholder') : ''} className="w-full px-3 py-2 rounded-xl bg-lum-panel-bg border border-lum-panel-border text-lum-ivory text-sm outline-none focus:border-lum-slate-light/20 resize-y" />
-                </label>
-              ))}
-            </div>
           </div>
 
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 gap-3 mb-3">

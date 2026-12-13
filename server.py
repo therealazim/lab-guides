@@ -292,6 +292,20 @@ def init_db():
     cur.execute('ALTER TABLE survey_responses ADD COLUMN IF NOT EXISTS consent BOOLEAN DEFAULT false')
     cur.execute('CREATE INDEX IF NOT EXISTS idx_survey_created ON survey_responses (created_at DESC)')
     cur.execute('CREATE INDEX IF NOT EXISTS idx_survey_ip ON survey_responses (ip)')
+    cur.execute('SELECT slug, data FROM equipment')
+    legacy_keys = ('description', 'purpose', 'specifications', 'safety', 'procedure', 'maintenance', 'safetyGuidelines', 'operatingProcedure')
+    for row_slug, row_data in cur.fetchall():
+        if not isinstance(row_data, dict):
+            continue
+        changed = False
+        for value in row_data.values():
+            if isinstance(value, dict):
+                for key in legacy_keys:
+                    if key in value:
+                        value.pop(key)
+                        changed = True
+        if changed:
+            cur.execute('UPDATE equipment SET data = %s WHERE slug = %s', (json.dumps(row_data), row_slug))
     conn.commit()
     cur.close()
     conn.close()
