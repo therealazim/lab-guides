@@ -78,7 +78,7 @@ export default function PrivacyPage() {
       intro="How the LUPIC Laboratory Training Platform handles information when you browse the site or sign in to the administrator panel."
       updated="November 12, 2026"
       sections={SECTIONS}
-      contactEmail="ku.lupic@gmail.com"
+      contactEmail="kmilupic@yahoo.com"
     />
   )
 }

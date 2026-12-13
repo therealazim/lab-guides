@@ -20,7 +20,7 @@ export default function SiteFooter() {
           <ul className="space-y-3 text-xs text-white/75">
             <li className="flex items-center gap-2.5">
               <Mail className="h-4 w-4 text-lum-accent" />
-              <a href="mailto:ku.lupic@gmail.com" className="hover:text-white">ku.lupic@gmail.com</a>
+              <a href="mailto:kmilupic@yahoo.com" className="hover:text-white">kmilupic@yahoo.com</a>
             </li>
             <li className="flex items-center gap-2.5">
               <Globe className="h-4 w-4 text-lum-accent" />

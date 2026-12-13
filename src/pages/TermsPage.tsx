@@ -82,7 +82,7 @@ export default function TermsPage() {
       intro="The rules that apply when you use the LUPIC Laboratory Training Platform, its equipment guides, and training materials."
       updated="November 12, 2026"
       sections={SECTIONS}
-      contactEmail="ku.lupic@gmail.com"
+      contactEmail="kmilupic@yahoo.com"
     />
   )
 }
