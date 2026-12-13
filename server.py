@@ -231,6 +231,7 @@ def init_db():
             PRIMARY KEY (key, lang)
         )
     ''')
+    cur.execute("DELETE FROM translations WHERE key IN ('adminImage', 'adminLogin', 'videoTutorial') AND value = ''")
     cur.execute('''
         CREATE TABLE IF NOT EXISTS news (
             id SERIAL PRIMARY KEY,

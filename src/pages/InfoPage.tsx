@@ -10,10 +10,8 @@ import BackButton from '../components/BackButton'
 const PAGE_KEYS: Record<string, { title: string; desc: string }> = {
   '/training': { title: 'featTrainingTitle', desc: 'featTrainingDesc' },
   '/sop': { title: 'featSopTitle', desc: 'featSopDesc' },
-  '/download': { title: 'featDownloadTitle', desc: 'featDownloadDesc' },
   '/certificate': { title: 'featCertificateTitle', desc: 'featCertificateDesc' },
   '/faq': { title: 'featFaqTitle', desc: 'featFaqDesc' },
-  '/announcements': { title: 'featAnnouncementsTitle', desc: 'featAnnouncementsDesc' },
   '/about': { title: 'welcomeTitle', desc: 'welcomeText' },
 }
 

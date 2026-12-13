@@ -5,7 +5,6 @@ import { ArrowUp } from 'lucide-react'
 import { I18nProvider, useI18n } from './i18n'
 import { ThemeProvider } from './ThemeContext'
 import HomePage from './pages/HomePage'
-import EquipmentPage from './pages/EquipmentPage'
 import AdminPage from './pages/AdminPage'
 import CatalogPage from './pages/CatalogPage'
 import CatalogItemPage from './pages/CatalogItemPage'
@@ -90,7 +89,6 @@ function AnimatedRoutes() {
             <Route path="/" element={<HomePage />} />
             <Route path="/catalog" element={<CatalogPage />} />
             <Route path="/catalog/:slug" element={<CatalogItemPage />} />
-            <Route path="/equipment/:slug" element={<EquipmentPage />} />
             <Route path="/training" element={<InfoPage />} />
             <Route path="/sop" element={<InfoPage />} />
             <Route path="/download" element={<DownloadPage />} />
@@ -104,6 +102,7 @@ function AnimatedRoutes() {
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="*" element={<HomePage />} />
           </Routes>
         </motion.div>
       </AnimatePresence>
