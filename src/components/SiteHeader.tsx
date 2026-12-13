@@ -43,7 +43,7 @@ export default function SiteHeader() {
         hidden && !open ? '-translate-y-full' : 'translate-y-0'
       }`}
     >
-      <div className="mx-auto flex w-full items-center justify-between gap-4 px-4 py-3 md:px-8">
+      <div className="mx-auto flex w-full items-center justify-between gap-4 px-4 py-2 md:px-8">
         <Link to="/" aria-label="LUPIC home" className="flex-shrink-0">
           <LupicLogo />
         </Link>
@@ -62,9 +62,9 @@ export default function SiteHeader() {
 
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-4 xl:flex">
-            <img src="/logos/korea-univ.svg" alt="Korea University" className="h-[84px] w-auto" />
+            <img src="/logos/korea-univ.svg" alt="Korea University" className="h-[64px] w-auto" />
             <span className="h-7 w-px bg-lum-panel-border" />
-            <img src="/logos/nrf.svg" alt="National Research Foundation of Korea" className="h-[84px] w-auto" />
+            <img src="/logos/nrf.svg" alt="National Research Foundation of Korea" className="h-[64px] w-auto" />
           </div>
           <LanguageSwitcher />
           <button

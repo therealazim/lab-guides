@@ -1,14 +1,14 @@
 export default function LupicLogo({ light = false }: { light?: boolean }) {
   const mark = light
-    ? 'h-[72px] w-auto rounded-full bg-white p-1.5'
-    : 'h-[72px] w-auto'
+    ? 'h-16 w-auto rounded-full bg-white p-1.5'
+    : 'h-16 w-auto'
   const title = light ? 'text-white' : 'text-lum-navy'
   const subtitle = light ? 'text-white/70' : 'text-lum-slate-warm'
 
   return (
     <span className="flex items-center gap-2.5">
       <img
-        src="/images/lupic-logo.svg"
+        src="/images/lupic-logo-mark.png"
         alt="LUPIC"
         className={mark}
       />
