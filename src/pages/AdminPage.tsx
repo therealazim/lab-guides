@@ -53,6 +53,8 @@ export default function AdminPage() {
   const [password, setPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
   const [form, setForm] = useState<EquipmentForm>(emptyForm)
+  const [locationSelect, setLocationSelect] = useState('')
+  const [locationOther, setLocationOther] = useState(false)
   const [image, setImage] = useState<string | null>(null)
   const [savedItems, setSavedItems] = useState<any[]>([])
   const [editIdx, setEditIdx] = useState<string | null>(null)
@@ -328,15 +330,55 @@ export default function AdminPage() {
   const generateSlug = (name: string) =>
     name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-  const resetForm = () => { setForm(emptyForm); setImage(null); setManual(null); setEditIdx(null) }
+  const resetForm = () => { setForm(emptyForm); setLocationSelect(''); setLocationOther(false); setImage(null); setManual(null); setEditIdx(null) }
+
+  const normalizeLocation = (value: string) => {
+    const trimmed = String(value || '').trim().replace(/\.$/, '')
+    if (!trimmed || trimmed === '—' || trimmed === 'None') return ''
+    const room = trimmed.match(/^room\s*(\d+)$/i)
+    if (room) return `Room ${room[1]}`
+    if (/^\d+$/.test(trimmed)) return `Room ${trimmed}`
+    return trimmed
+  }
+
+  const handleLocationSelect = (value: string) => {
+    setLocationSelect(value)
+    if (value === 'Other') {
+      setLocationOther(true)
+      setForm(current => ({ ...current, location: '' }))
+    } else {
+      setLocationOther(false)
+      setForm(current => ({ ...current, location: value }))
+    }
+  }
+
+  const locationField = (
+    <div>
+      <label className="text-[9px] tracking-[0.15em] uppercase text-lum-ivory/80 mb-1 block">{t('adminLocation')}</label>
+      <select value={locationSelect} onChange={e => handleLocationSelect(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-lum-panel-bg border border-lum-panel-border text-lum-ivory text-sm outline-none focus:border-lum-slate-light/20">
+        <option value="">—</option>
+        <option value="Room 118">Room 118</option>
+        <option value="Room 119">Room 119</option>
+        <option value="Room 120">Room 120</option>
+        <option value="Other">Other</option>
+      </select>
+      {locationOther && (
+        <input value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder={t('adminLocation')} className="mt-2 w-full px-3 py-2 rounded-xl bg-lum-panel-bg border border-lum-panel-border text-lum-ivory placeholder:text-lum-slate-warm/40 text-sm outline-none focus:border-lum-slate-light/20" />
+      )}
+    </div>
+  )
 
   const editItem = (item: any) => {
     const localized = item.en || {}
+    const loc = normalizeLocation(item.location || '')
+    const isRoom = ['Room 118', 'Room 119', 'Room 120'].includes(loc)
+    setLocationSelect(isRoom ? loc : loc ? 'Other' : '')
+    setLocationOther(!isRoom && Boolean(loc))
     setForm({
       name: localized.name || '',
       brand: item.brand || '',
       model: item.model || '',
-      location: item.location || '',
+      location: loc,
       quantity: item.quantity || '',
       purchase_date: item.purchase_date || '',
       installation_date: item.installation_date || '',
@@ -772,8 +814,8 @@ export default function AdminPage() {
               </div>
 
               <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+                {locationField}
                 {[
-                  { key: 'location', label: t('adminLocation') },
                   { key: 'quantity', label: t('adminQty') },
                   { key: 'purchase_date', label: t('purchaseDate') },
                   { key: 'installation_date', label: t('installationDate') },
@@ -1253,13 +1295,18 @@ export default function AdminPage() {
           </div>
 
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-            {['brand','model','location','quantity'].map(f => {
-              const labels: Record<string,string> = { brand: t('adminBrand'), model: t('adminModel'), location: t('adminLocation'), quantity: t('adminQty') }
+            {['brand','model'].map(f => {
+              const labels: Record<string,string> = { brand: t('adminBrand'), model: t('adminModel') }
               return (
               <div key={f}>
                 <label className="text-[9px] tracking-[0.15em] uppercase text-lum-ivory/80 mb-1 block">{labels[f]}</label>
                 <input value={(form as any)[f]} onChange={e => setForm({...form, [f]: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-lum-panel-bg border border-lum-panel-border text-lum-ivory text-sm outline-none focus:border-lum-slate-light/20" />
               </div>)})}
+            {locationField}
+            <div>
+              <label className="text-[9px] tracking-[0.15em] uppercase text-lum-ivory/80 mb-1 block">{t('adminQty')}</label>
+              <input value={form.quantity} onChange={e => setForm({...form, quantity: e.target.value})} className="w-full px-3 py-2 rounded-xl bg-lum-panel-bg border border-lum-panel-border text-lum-ivory text-sm outline-none focus:border-lum-slate-light/20" />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
